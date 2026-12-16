@@ -1,4 +1,4 @@
-# AI Reply Assistant Implementation Plan (Roadmap)
+  # AI Reply Assistant Implementation Plan (Roadmap)
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -22,7 +22,7 @@
 ## Global Constraints
 
 - শুধু Android। Package: `com.whatsapp`, `com.whatsapp.w4b` (WhatsApp), `com.facebook.orca` (Messenger)।
-- Application id: `com.example.ai_reply_assistant`; project folder: `G:\ai-reply-assistant`; compileSdk 37 (flutter_local_notifications-এর জন্য, আগের project-এর মতো), JVM 17।
+- Application id: `io.github.rupadey404.ai_reply_assistant`; project folder: `G:\ai-reply-assistant`; compileSdk 37 (flutter_local_notifications-এর জন্য, আগের project-এর মতো), JVM 17।
 - API key না থাকলে AI মোড = Mock; Mock-এ থাকলে UI-তে সবসময় "Mock" চিহ্ন।
 - ডিফল্ট model `claude-haiku-5-5`; বিকল্প `claude-sonnet-5-5`। দাম প্রতি ১০ লাখ token: Haiku $0.10 in / $0.50 out, Sonnet $2 in / $10 out।
 - API: `POST https://api.anthropic.com/v1/messages`, header `x-api-key`, `anthropic-version: 2026-10-21`, `content-type: application/json`; `output_config: {effort: "low", format: {type: "json_schema", schema: …}}`; `temperature` পাঠানো যাবে না; `stop_reason == "refusal"` আলাদাভাবে সামলাতে হবে।
@@ -56,9 +56,9 @@
 **Files:**
 - Create: Flutter project (`flutter create --org com.example --project-name ai_reply_assistant --platforms android .`), `.gitignore` (default)
 - Create: `lib/core/widgets/test_id.dart` (আগের project থেকে হুবহু কপি)
-- Create: `android/app/src/main/kotlin/com/example/ai_reply_assistant/notify/ParsedNotification.kt`
-- Create: `android/app/src/main/kotlin/com/example/ai_reply_assistant/notify/NotificationParser.kt`
-- Test: `android/app/src/test/kotlin/com/example/ai_reply_assistant/notify/NotificationParserTest.kt`
+- Create: `android/app/src/main/kotlin/io/github/rupadey404/ai_reply_assistant/notify/ParsedNotification.kt`
+- Create: `android/app/src/main/kotlin/io/github/rupadey404/ai_reply_assistant/notify/NotificationParser.kt`
+- Test: `android/app/src/test/kotlin/io/github/rupadey404/ai_reply_assistant/notify/NotificationParserTest.kt`
 - Modify: `android/app/build.gradle.kts` (compileSdk 37, JVM 17, `testImplementation("junit:junit:4.13.2")`)
 - Modify: `pubspec.yaml` (Tech Stack-এর package-গুলো + dev: `drift_dev`, `build_runner`, `mocktail`, `flutter_lints`)
 
@@ -87,11 +87,11 @@
 **আপনি test করবেন (আসল ফোনে):** নিচের gate checklist। এখানেই আপনার ফোনের কোম্পানি আর Android version লাগবে।
 
 **Files:**
-- Create: `android/app/src/main/kotlin/com/example/ai_reply_assistant/notify/ReplyListenerService.kt`
-- Create: `android/app/src/main/kotlin/com/example/ai_reply_assistant/notify/ReplyActionRegistry.kt`
-- Create: `android/app/src/main/kotlin/com/example/ai_reply_assistant/bridge/BridgePlugin.kt`
-- Create: `android/app/src/main/kotlin/com/example/ai_reply_assistant/bridge/BackgroundEngine.kt`
-- Modify: `android/app/src/main/kotlin/com/example/ai_reply_assistant/MainActivity.kt`
+- Create: `android/app/src/main/kotlin/io/github/rupadey404/ai_reply_assistant/notify/ReplyListenerService.kt`
+- Create: `android/app/src/main/kotlin/io/github/rupadey404/ai_reply_assistant/notify/ReplyActionRegistry.kt`
+- Create: `android/app/src/main/kotlin/io/github/rupadey404/ai_reply_assistant/bridge/BridgePlugin.kt`
+- Create: `android/app/src/main/kotlin/io/github/rupadey404/ai_reply_assistant/bridge/BackgroundEngine.kt`
+- Modify: `android/app/src/main/kotlin/io/github/rupadey404/ai_reply_assistant/MainActivity.kt`
 - Modify: `android/app/src/main/AndroidManifest.xml` (service with `BIND_NOTIFICATION_LISTENER_SERVICE`, `POST_NOTIFICATIONS`, `USE_FULL_SCREEN_INTENT`, `ACCESS_NOTIFICATION_POLICY`)
 - Create: `lib/platform/native_bridge.dart`, `lib/background_main.dart`
 - Create (spike-only, Task 13-এ মুছে ফেলা হবে): `lib/spike/spike_screen.dart`

@@ -1,4 +1,4 @@
-package com.example.ai_reply_assistant.notify
+package io.github.rupadey404.ai_reply_assistant.notify
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

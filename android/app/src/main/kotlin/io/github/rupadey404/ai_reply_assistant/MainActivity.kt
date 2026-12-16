@@ -1,4 +1,4 @@
-package com.example.ai_reply_assistant
+package io.github.rupadey404.ai_reply_assistant
 
 import io.flutter.embedding.android.FlutterActivity
 

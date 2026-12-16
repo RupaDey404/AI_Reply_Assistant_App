@@ -1,4 +1,4 @@
-package com.example.ai_reply_assistant.notify
+package io.github.rupadey404.ai_reply_assistant.notify
 
 /**
  * The plain data we read out of an Android notification. Keeping it free of
