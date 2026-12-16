@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # ai_reply_assistant
 
 A new Flutter project.
@@ -15,3 +16,7 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+=======
+# AI_Reply_Assistant
+automated reply system app develop using flutter framework whereas user can develop it using mock Claude.
+>>>>>>> 02506caeb1aaa6a35e3ee19207cc69385ab8a612
