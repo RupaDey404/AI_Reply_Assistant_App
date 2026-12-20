@@ -22,6 +22,7 @@
 ## Global Constraints
 
 - শুধু Android। Package: `com.whatsapp`, `com.whatsapp.w4b` (WhatsApp), `com.facebook.orca` (Messenger)।
+- Commit message বা PR-এ কোনো Claude attribution (`Co-Authored-By: Claude`) নয়।
 - Application id: `io.github.rupadey404.ai_reply_assistant`; project folder: `G:\ai-reply-assistant`; compileSdk 37 (flutter_local_notifications-এর জন্য, আগের project-এর মতো), JVM 17।
 - API key না থাকলে AI মোড = Mock; Mock-এ থাকলে UI-তে সবসময় "Mock" চিহ্ন।
 - ডিফল্ট model `claude-haiku-5-5`; বিকল্প `claude-sonnet-5-5`। দাম প্রতি ১০ লাখ token: Haiku $0.10 in / $0.50 out, Sonnet $2 in / $10 out।
@@ -54,7 +55,7 @@
 **আপনি test করবেন:** `flutter test` আর `gradlew test` দুটোই সবুজ কি না।
 
 **Files:**
-- Create: Flutter project (`flutter create --org com.example --project-name ai_reply_assistant --platforms android .`), `.gitignore` (default)
+- Create: Flutter project (`flutter create --org io.github.rupadey404 --project-name ai_reply_assistant --platforms android .`), `.gitignore` (default)
 - Create: `lib/core/widgets/test_id.dart` (আগের project থেকে হুবহু কপি)
 - Create: `android/app/src/main/kotlin/io/github/rupadey404/ai_reply_assistant/notify/ParsedNotification.kt`
 - Create: `android/app/src/main/kotlin/io/github/rupadey404/ai_reply_assistant/notify/NotificationParser.kt`
@@ -80,6 +81,23 @@
 - [ ] **Step 4: `NotificationParser.parse` লেখা** — dedupeId = SHA-1 of `"$packageName|${conversationTitle ?: sender}|$sender|$text|$postTime"`।
 - [ ] **Step 5: আবার চালানো** — Expected: PASS
 - [ ] **Step 6: Commit** — `git add -A; git commit -m "Create Flutter project and Kotlin notification parser"`
+
+### Task 1b (CI-1): GitHub Actions — analyze, test, build
+
+**শিখবেন:** CI কী, workflow YAML, job/step, runner, cache, artifact, লাল/সবুজ check পড়া।
+**আপনি test করবেন:** নিজে push করে Actions ট্যাবে run দেখা; ইচ্ছা করে একটা test ভেঙে push করে লাল হওয়া দেখা, তারপর ঠিক করা।
+
+**Files:**
+- Create: `.github/workflows/ci.yml`
+
+**Interfaces:**
+- Trigger: যেকোনো branch-এ `push`, আর `pull_request`; একই branch-এ নতুন run এলে পুরনোটা বাতিল (`concurrency`)।
+- Job `build-and-test` (ubuntu-latest), ধাপ: checkout → Java 17 (temurin, Gradle cache) → Flutter 3.50.0 stable (cache) → `flutter pub get` → `flutter analyze` → `flutter test` → `flutter build apk --config-only` (local.properties বানাতে) → `./gradlew :app:testDebugUnitTest` → `flutter build apk --debug` → artifact `app-debug-apk` (৭ দিন) → ফেল হলে Kotlin test report artifact।
+- local-এ একই command চালিয়ে যাচাই।
+
+- [ ] **Step 1: `ci.yml` লেখা**
+- [ ] **Step 2: local-এ সব command চালানো** — Expected: সব exit 0
+- [ ] **Step 3: Commit**; push ব্যবহারকারী নিজে করবেন — Expected: GitHub Actions-এ সবুজ ✓, artifact-এ APK
 
 ### Task 2: Listener service, background engine আর Reply পাঠানো — **SPIKE GATE (আসল ফোনে)**
 
@@ -425,6 +443,19 @@
 - [ ] **Step 1: failing flow test** — test mode চালু → নকল মেসেজ inbox-এ আসে, log-এ "sent (log only)"; scenario apiError → `aiFailed`; key save → `settings_ai_mode_label` "Claude"; key মুছলে "Mock"; key field-এ পুরো key নেই।
 - [ ] **Step 2–4: FAIL → লেখা → PASS → Commit**
 
+### Task 16b (CI-2): Emulator + E2E test (QA-র automation)
+
+**শিখবেন:** CI-তে Android emulator, Appium/Patrol, E2E script, test report।
+**আপনি লিখবেন:** E2E script (Appium বা Patrol — আপনার পছন্দ) যেটা Test Mode-এ নকল মেসেজ দিয়ে মূল flow চালায়; আমি workflow আর emulator সেটআপ করব।
+
+**Files:**
+- Create: `.github/workflows/e2e.yml` (শুধু `pull_request`-এ — সময় বাঁচাতে)
+- Create: `e2e/` (ব্যবহারকারীর script)
+
+**Interfaces:**
+- Consumes: Task 13–16-এর TestId-গুলো; Test Mode (`tm_*`), inbox (`inbox_*`), detail (`detail_*`)।
+- ন্যূনতম scenario: (১) সাধারণ নকল মেসেজ → inbox-এ আসে, ৩টা সাজেশন; (২) জরুরি নকল মেসেজ → লাল চিহ্ন; (৩) Mock `apiError` → retry বোতাম; (৪) auto-reply চালু + fake → log-এ "sent (log only)"।
+
 ## Phase 6 — হস্তান্তর
 
 ### Task 17: README, QA গাইড, release build
@@ -438,4 +469,5 @@
 - [ ] **Step 1: README লেখা** — চালানোর ধাপ (Flutter SDK SSD-তে, `flutter pub get`, `build_runner`, `flutter run`), ফোনে অনুমতি, Mock বনাম Claude, API key কোথায় পাবেন (platform.claude.com; Claude Pro-তে API credit নেই), architecture ছবি (লেখায়), প্রতিটা TestId-এর তালিকা (Appium-এর জন্য), **QA checklist**: প্রতিটা Global Constraint ও Review Focus লাইনের জন্য একটা manual test case (পূর্বশর্ত, ধাপ, প্রত্যাশিত ফল)।
 - [ ] **Step 2: সব test** — `flutter analyze; flutter test; cd android; .\gradlew.bat testDebugUnitTest` — Expected: কোনো error/failure নয়।
 - [ ] **Step 3: APK** — `flutter build apk --release` (debug signing) — Expected: `build\app\outputs\flutter-apk\app-release.apk`।
-- [ ] **Step 4: Commit** — `git add -A; git commit -m "Add README with QA guide"`
+- [ ] **Step 4: CD** — `.github/workflows/release.yml`: `main`-এ merge বা `v*` tag হলে release APK বানিয়ে GitHub Release-এ যোগ।
+- [ ] **Step 5: Commit** — `git add -A; git commit -m "Add README with QA guide and release workflow"`

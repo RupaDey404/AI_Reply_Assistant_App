@@ -1,0 +1,87 @@
+# CI-1: checks the code and builds the APK on every push and pull request.
+# You can see every run in the "Actions" tab of the repo on GitHub.
+
+name: CI
+
+# When this workflow runs
+on:
+  push:               # on a push to any branch
+  pull_request:       # when a PR is opened or gets new commits
+  workflow_dispatch:  # when you click "Run workflow" in the Actions tab
+
+# If you push again to the same branch, cancel the old run and keep the new one
+# (this saves free minutes)
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Analyze, test, build APK
+    runs-on: ubuntu-latest   # a fresh Linux machine from GitHub (the "runner")
+    timeout-minutes: 30      # stop if something hangs
+
+    steps:
+      # 1. Get the repo code onto the runner
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 2. Java 17, needed by Gradle for the Android build
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle        # keep Gradle downloads so the next run is faster
+
+      # 3. Flutter, the same version as on your computer
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.0"
+          channel: stable
+          cache: true
+
+      # 4. Download the Dart packages
+      - name: Get packages
+        run: flutter pub get
+
+      # 5. Look for errors and bad practices in the code (lint)
+      - name: Analyze
+        run: flutter analyze
+
+      # 6. Run the Dart / Flutter tests
+      - name: Flutter tests
+        run: flutter test
+
+      # 7. Create android/local.properties, which the Kotlin tests need
+      - name: Prepare Android project
+        run: flutter build apk --config-only
+
+      # 8. Run the Kotlin unit tests (NotificationParserTest and others)
+      - name: Kotlin unit tests
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:testDebugUnitTest --console=plain
+
+      # 9. Check that the app builds
+      - name: Build debug APK
+        run: flutter build apk --debug
+
+      # 10. Save the APK so you can download it ("Artifacts" at the bottom of the run page)
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 7
+
+      # 11. If the Kotlin tests fail, save the test report so you can see why
+      - name: Upload Kotlin test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kotlin-test-report
+          path: build/app/reports/tests/testDebugUnitTest/
+          retention-days: 7
