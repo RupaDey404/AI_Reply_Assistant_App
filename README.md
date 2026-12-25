@@ -1,22 +1,2 @@
-<<<<<<< HEAD
-# ai_reply_assistant
-
-A new Flutter project.
-
-## Getting Started
-
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
-=======
-# AI_Reply_Assistant
-automated reply system app develop using flutter framework whereas user can develop it using mock Claude.
->>>>>>> 02506caeb1aaa6a35e3ee19207cc69385ab8a612
+# AI_Reply_Assistant_App
+Flutter Android app with AI reply suggestions for WhatsApp &amp; Messenger. Built as a QA learning project with unit tests, CI and Appium E2E.
